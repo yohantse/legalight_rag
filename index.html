@@ -791,7 +791,7 @@
 
         // 5. Call Gemini API directly from Client JS (streaming)
         loadingStatusText.textContent = "Generating grounded response from Gemini API...";
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
         
         const geminiRes = await fetch(geminiUrl, {
           method: 'POST',
