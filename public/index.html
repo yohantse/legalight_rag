@@ -789,9 +789,9 @@
           .map((c, i) => `[Source ${i + 1}: ${c.source} (Chunk #${c.chunkIndex})]\n${c.content}`)
           .join('\n\n---\n\n');
 
-        // 5. Call Gemini API directly from Client JS
+        // 5. Call Gemini API directly from Client JS (streaming)
         loadingStatusText.textContent = "Generating grounded response from Gemini API...";
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse&key=${apiKey}`;
         
         const geminiRes = await fetch(geminiUrl, {
           method: 'POST',
@@ -805,18 +805,43 @@
           })
         });
 
-        const geminiData = await geminiRes.json();
         if (!geminiRes.ok) {
-          throw new Error(geminiData.error?.message || 'Gemini API call failed');
+          const errData = await geminiRes.json().catch(() => ({}));
+          throw new Error(errData.error?.message || 'Gemini API call failed');
         }
 
-        const answer = geminiData.candidates[0].content.parts[0].text;
-        const durationMs = Date.now() - startTime;
-
-        // Render Answer
-        answerBody.innerHTML = marked.parse(answer);
-        durationPill.textContent = `⏱️ ${(durationMs / 1000).toFixed(2)}s`;
+        loadingState.style.display = 'none';
+        resultsContainer.style.display = 'block';
         chunksPill.textContent = `📚 5 chunks retrieved`;
+
+        let answer = '';
+        const reader = geminiRes.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const jsonStr = line.slice(6).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const chunkText = parsed.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (chunkText) {
+                answer += chunkText;
+                answerBody.innerHTML = marked.parse(answer);
+              }
+            } catch {}
+          }
+        }
+
+        const durationMs = Date.now() - startTime;
+        durationPill.textContent = `⏱️ ${(durationMs / 1000).toFixed(2)}s`;
 
         // Render Sources
         sourcesContent.innerHTML = top5.map((item, idx) => `
