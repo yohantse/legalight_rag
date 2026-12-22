@@ -34,7 +34,7 @@ async function exportChunks() {
   }
 
   const outputPath = path.join(outputDir, "chunks.json");
-  fs.writeFileSync(outputPath, JSON.stringify(formattedData, null, 2));
+  fs.writeFileSync(outputPath, JSON.stringify(formattedData));
 
   console.log(`✅ Exported ${formattedData.length} chunks to ${outputPath}`);
   await db.end();

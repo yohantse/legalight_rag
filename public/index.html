@@ -694,10 +694,16 @@
 
     let isSourcesOpen = true;
 
+    // Preload chunks and embedding model in background on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadChunks().catch(() => {});
+      getEmbedder().catch(() => {});
+    });
+
     // Load static chunks.json
     async function loadChunks() {
       if (!chunksData) {
-        const res = await fetch('./data/chunks.json');
+        const res = await fetch('./data/chunks.json?v=2');
         chunksData = await res.json();
       }
       return chunksData;
