@@ -801,7 +801,10 @@
               parts: [{
                 text: `Answer the question using only the context below. If the context doesn't contain the answer, say so clearly instead of guessing.\n\nContext:\n${context}\n\nQuestion: ${question}`
               }]
-            }]
+            }],
+            generationConfig: {
+              thinkingConfig: { thinkingBudget: 0 }
+            }
           })
         });
 
