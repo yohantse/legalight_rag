@@ -782,10 +782,10 @@
         });
 
         scoredChunks.sort((a, b) => a.distance - b.distance);
-        const top5 = scoredChunks.slice(0, 5);
+        const top3 = scoredChunks.slice(0, 3);
 
         // 4. Build Context Block
-        const context = top5
+        const context = top3
           .map((c, i) => `[Source ${i + 1}: ${c.source} (Chunk #${c.chunkIndex})]\n${c.content}`)
           .join('\n\n---\n\n');
 
@@ -803,7 +803,8 @@
               }]
             }],
             generationConfig: {
-              thinkingConfig: { thinkingBudget: 0 }
+              thinkingConfig: { thinkingBudget: 0 },
+              maxOutputTokens: 512
             }
           })
         });
@@ -815,7 +816,7 @@
 
         loadingState.style.display = 'none';
         resultsContainer.style.display = 'block';
-        chunksPill.textContent = `📚 5 chunks retrieved`;
+        chunksPill.textContent = `📚 3 chunks retrieved`;
 
         let answer = '';
         const reader = geminiRes.body.getReader();
@@ -847,7 +848,7 @@
         durationPill.textContent = `⏱️ ${(durationMs / 1000).toFixed(2)}s`;
 
         // Render Sources
-        sourcesContent.innerHTML = top5.map((item, idx) => `
+        sourcesContent.innerHTML = top3.map((item, idx) => `
           <div class="source-chunk">
             <div class="chunk-header">
               <span class="chunk-title">#${idx + 1} • ${item.source} (Chunk #${item.chunkIndex})</span>
